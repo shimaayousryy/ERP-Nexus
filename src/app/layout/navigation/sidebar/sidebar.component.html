@@ -1,0 +1,44 @@
+<aside class="sidebar" [class.sidebar--collapsed]="collapsed()">
+  <a
+    class="sidebar__brand"
+    routerLink="/dashboard"
+    aria-label="Nexus ERP dashboard"
+    title="Nexus ERP"
+  >
+    <span class="sidebar__brand-mark" aria-hidden="true">N</span>
+    @if (!collapsed()) {
+      <span class="sidebar__brand-name">Nexus <span>ERP</span></span>
+    }
+  </a>
+
+  <nav class="sidebar__navigation" [attr.id]="navigationId()" aria-label="Primary navigation">
+    <span class="sidebar__section-label">WORKSPACE</span>
+
+    @for (item of navigationItems; track item.path) {
+      <a
+        class="sidebar__link"
+        [routerLink]="['/', item.path]"
+        routerLinkActive="sidebar__link--active"
+        [routerLinkActiveOptions]="routeMatch"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="item.label"
+        [attr.title]="item.label"
+        (click)="navigationSelected.emit()"
+      >
+        <nz-icon [nzType]="item.icon" aria-hidden="true" />
+        @if (!collapsed()) {
+          <span class="sidebar__link-label">{{ item.label }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar__footer">
+    @if (!collapsed()) {
+      <span class="sidebar__footer-label">Enterprise workspace</span>
+      <span class="sidebar__version">Nexus ERP</span>
+    } @else {
+      <span class="sidebar__footer-mark" aria-label="Enterprise workspace">N</span>
+    }
+  </div>
+</aside>

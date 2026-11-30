@@ -1,0 +1,17 @@
+<ol class="top-products">
+  @for (product of products(); track product.name; let index = $index) {
+    <li class="top-products__item">
+      <span class="top-products__rank">{{ index + 1 | number: '2.0-0' }}</span>
+      <div class="top-products__details">
+        <span class="top-products__name">{{ product.name }}</span>
+        <span class="top-products__category">{{ product.category }}</span>
+      </div>
+      <div class="top-products__metrics">
+        <span class="top-products__revenue">
+          {{ product.revenue | currency: 'USD' : 'symbol' : '1.0-0' }}
+        </span>
+        <span class="top-products__units">{{ product.unitsSold | number }} units</span>
+      </div>
+    </li>
+  }
+</ol>

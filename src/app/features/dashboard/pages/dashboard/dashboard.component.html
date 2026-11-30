@@ -1,0 +1,121 @@
+<section class="dashboard-page" aria-labelledby="dashboard-overview-title">
+  <header class="dashboard-header">
+    <div class="dashboard-header__copy">
+      <h2 id="dashboard-overview-title">Dashboard Overview</h2>
+      <p>Welcome back, Leila! Here's what's happening with your business today.</p>
+    </div>
+    <div class="dashboard-header__controls">
+      <span class="dashboard-header__date">{{ currentDate | date: 'EEEE, MMMM d, y' }}</span>
+      <nz-select
+        class="dashboard-header__period"
+        aria-label="Dashboard date range"
+        [ngModel]="selectedPeriod()"
+        (ngModelChange)="setPeriod($event)"
+      >
+        @for (option of periodOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+  </header>
+
+  @if (dashboardState$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <div class="dashboard-loading" role="status">
+          <span class="dashboard-loading__indicator" aria-hidden="true"></span>
+          <span>Updating dashboard...</span>
+        </div>
+      }
+      @case ('error') {
+        <section class="dashboard-error" role="alert">
+          <div>
+            <h3>Dashboard data is unavailable</h3>
+            <p>{{ state.message }}</p>
+          </div>
+          <button class="dashboard-error__retry" type="button" (click)="refreshData()">
+            Try again
+          </button>
+        </section>
+      }
+      @case ('ready') {
+        @let dashboard = state.data;
+        <div class="row g-3 g-xl-4 dashboard-kpis">
+          @for (kpi of dashboard.kpis; track kpi.key) {
+            <div class="col-12 col-sm-6 col-xl-3">
+              <app-kpi-card [kpi]="kpi" />
+            </div>
+          }
+        </div>
+
+        <div class="row g-3 g-xl-4 dashboard-grid">
+          <div class="col-12 col-xl-8">
+            <section class="dashboard-panel dashboard-panel--chart" aria-labelledby="revenue-title">
+              <header class="dashboard-panel__header">
+                <div>
+                  <h3 id="revenue-title">Revenue &amp; Expenses</h3>
+                  <p>Financial performance for the selected period</p>
+                </div>
+              </header>
+              <app-revenue-chart [data]="dashboard.revenueExpenses" />
+            </section>
+          </div>
+          <div class="col-12 col-xl-4">
+            <section
+              class="dashboard-panel dashboard-panel--chart"
+              aria-labelledby="expenses-title"
+            >
+              <header class="dashboard-panel__header">
+                <div>
+                  <h3 id="expenses-title">Expense Breakdown</h3>
+                  <p>Spending by category</p>
+                </div>
+              </header>
+              <app-expense-breakdown [categories]="dashboard.expenseCategories" />
+            </section>
+          </div>
+        </div>
+
+        <div class="row g-3 g-xl-4 dashboard-grid">
+          <div class="col-12 col-xl-8">
+            <section
+              class="dashboard-panel dashboard-panel--transactions"
+              aria-labelledby="transactions-title"
+            >
+              <header class="dashboard-panel__header">
+                <div>
+                  <h3 id="transactions-title">Recent Transactions</h3>
+                  <p>Latest activity across your organization</p>
+                </div>
+                <button
+                  class="dashboard-panel__action"
+                  type="button"
+                  aria-controls="recent-transactions-table"
+                  (click)="toggleTransactions()"
+                >
+                  {{ showAllTransactions() ? 'Show Recent' : 'View All' }}
+                </button>
+              </header>
+              <app-recent-transactions
+                id="recent-transactions-table"
+                [pageSize]="showAllTransactions() ? dashboard.transactions.length : 5"
+                [transactions]="dashboard.transactions"
+              />
+            </section>
+          </div>
+          <div class="col-12 col-xl-4">
+            <section class="dashboard-panel" aria-labelledby="products-title">
+              <header class="dashboard-panel__header">
+                <div>
+                  <h3 id="products-title">Top Products</h3>
+                  <p>Best sellers for the selected period</p>
+                </div>
+              </header>
+              <app-top-products [products]="dashboard.topProducts" />
+            </section>
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

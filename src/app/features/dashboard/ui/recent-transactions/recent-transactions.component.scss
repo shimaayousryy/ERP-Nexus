@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.transactions-table {
+  display: block;
+  min-inline-size: 0;
+}
+
+.transactions-table__id {
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.transactions-table__description {
+  min-inline-size: 13rem;
+  color: var(--color-text-primary);
+  font-weight: 550;
+}
+
+.transactions-table__amount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+td.transactions-table__amount {
+  color: var(--color-text-secondary);
+}
+
+td.transactions-table__amount--credit {
+  color: var(--color-success);
+}
+
+:host ::ng-deep .ant-table {
+  font-size: var(--font-size-sm);
+}
+
+:host ::ng-deep .ant-table-thead > tr > th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .ant-table-tbody > tr > td {
+  padding-block: 0.875rem;
+}
+
+:host ::ng-deep .ant-pagination {
+  margin-block: var(--space-4) var(--space-2);
+}

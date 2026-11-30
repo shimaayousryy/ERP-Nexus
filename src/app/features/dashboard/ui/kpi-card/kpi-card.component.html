@@ -1,0 +1,30 @@
+<article
+  class="kpi-card"
+  [class.kpi-card--negative]="kpi().tone === 'negative'"
+  [class.kpi-card--expenses]="kpi().key === 'expenses'"
+  [class.kpi-card--profit]="kpi().key === 'profit'"
+  [class.kpi-card--orders]="kpi().key === 'orders'"
+>
+  <div class="kpi-card__top">
+    <span class="kpi-card__label">{{ kpi().label }}</span>
+    <span class="kpi-card__icon" aria-hidden="true">
+      <nz-icon [nzType]="kpi().icon" />
+    </span>
+  </div>
+
+  <p class="kpi-card__value">
+    @if (kpi().format === 'currency') {
+      {{ kpi().value | currency: 'USD' : 'symbol' : '1.0-0' }}
+    } @else {
+      {{ kpi().value | number }}
+    }
+  </p>
+
+  <div class="kpi-card__comparison">
+    <span class="kpi-card__change">
+      <nz-icon [nzType]="kpi().direction === 'up' ? 'rise' : 'fall'" aria-hidden="true" />
+      {{ kpi().direction === 'up' ? '+' : '-' }}{{ kpi().changePercent }}%
+    </span>
+    <span class="kpi-card__comparison-label">vs previous period</span>
+  </div>
+</article>

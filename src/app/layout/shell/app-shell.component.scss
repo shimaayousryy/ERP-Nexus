@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  min-block-size: 100dvh;
+}
+
+.app-shell {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+  overflow-x: clip;
+  background: var(--color-background);
+}
+
+.app-shell__sidebar {
+  flex: 0 0 var(--sidebar-width);
+  inline-size: var(--sidebar-width);
+  transition:
+    flex-basis 180ms ease,
+    inline-size 180ms ease;
+}
+
+.app-shell--collapsed .app-shell__sidebar {
+  flex-basis: var(--sidebar-width-collapsed);
+  inline-size: var(--sidebar-width-collapsed);
+}
+
+.app-shell__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.app-shell__content {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding: 1.5rem 1rem;
+}
+
+@media (min-width: 992px) {
+  .app-shell__content {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (max-width: 991.98px) and (min-width: 768px) {
+  .app-shell__sidebar {
+    flex-basis: var(--sidebar-width-collapsed);
+    inline-size: var(--sidebar-width-collapsed);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .app-shell__sidebar {
+    display: none;
+  }
+
+  .app-shell__content {
+    padding-block: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell__sidebar {
+    transition: none;
+  }
+}

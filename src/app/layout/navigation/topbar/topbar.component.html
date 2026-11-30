@@ -1,0 +1,62 @@
+<header class="topbar">
+  <div class="topbar__leading">
+    <button
+      class="topbar__icon-button topbar__navigation-toggle"
+      type="button"
+      [attr.aria-label]="navigationLabel"
+      [attr.aria-expanded]="navigationExpanded()"
+      [attr.aria-controls]="navigationControls() === 'desktop-navigation' || navigationExpanded() ? navigationControls() : null"
+      (click)="navigationToggle.emit()"
+    >
+      <nz-icon [nzType]="navigationExpanded() ? 'menu-fold' : 'menu-unfold'" aria-hidden="true" />
+    </button>
+
+    <div class="topbar__page-heading">
+      <h1>{{ pageTitle() }}</h1>
+      <nz-breadcrumb>
+        <nz-breadcrumb-item><a routerLink="/dashboard">Workspace</a></nz-breadcrumb-item>
+        <nz-breadcrumb-item>{{ pageTitle() }}</nz-breadcrumb-item>
+      </nz-breadcrumb>
+    </div>
+  </div>
+
+  <div class="topbar__actions">
+    <nz-input-group class="topbar__search" [nzPrefix]="searchIcon">
+      <input nz-input type="search" aria-label="Search Nexus ERP" placeholder="Search..." />
+    </nz-input-group>
+    <ng-template #searchIcon><nz-icon nzType="search" aria-hidden="true" /></ng-template>
+
+    <button class="topbar__icon-button topbar__notification-button" type="button" aria-label="Notifications, unread">
+      <nz-badge nzDot>
+        <nz-icon nzType="bell" aria-hidden="true" />
+      </nz-badge>
+    </button>
+
+    <button
+      class="topbar__user-menu"
+      type="button"
+      nz-dropdown
+      [nzDropdownMenu]="userMenu"
+      nzTrigger="click"
+      [attr.aria-label]="'User menu for ' + user.name"
+      [attr.aria-expanded]="userMenuOpen()"
+      (nzVisibleChange)="userMenuOpen.set($event)"
+    >
+      <nz-avatar [nzText]="user.initials" [nzSize]="34" aria-hidden="true" />
+      <span class="topbar__user-details">
+        <span class="topbar__user-name">{{ user.name }}</span>
+        <span class="topbar__user-role">{{ user.role }}</span>
+      </span>
+      <nz-icon class="topbar__user-chevron" nzType="down" aria-hidden="true" />
+    </button>
+
+    <nz-dropdown-menu #userMenu="nzDropdownMenu">
+      <ul nz-menu class="topbar__user-dropdown">
+        <li nz-menu-item nzDisabled>
+          <span class="topbar__dropdown-name">{{ user.name }}</span>
+          <span class="topbar__dropdown-role">{{ user.role }}</span>
+        </li>
+      </ul>
+    </nz-dropdown-menu>
+  </div>
+</header>

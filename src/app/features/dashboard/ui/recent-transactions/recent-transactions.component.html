@@ -1,0 +1,41 @@
+<nz-table
+  #transactionTable
+  class="transactions-table"
+  [nzData]="transactions()"
+  [nzFrontPagination]="true"
+  [nzPageSize]="pageSize()"
+  [nzPageIndex]="pageIndex()"
+  [nzShowSizeChanger]="false"
+  [nzScroll]="{ x: '760px' }"
+  (nzPageIndexChange)="pageIndex.set($event)"
+>
+  <thead>
+    <tr>
+      <th scope="col">Transaction ID</th>
+      <th scope="col">Description</th>
+      <th scope="col">Date</th>
+      <th scope="col">Category</th>
+      <th scope="col" class="transactions-table__amount">Amount</th>
+      <th scope="col">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (transaction of transactionTable.data; track transaction.id) {
+      <tr>
+        <td class="transactions-table__id">{{ transaction.id }}</td>
+        <td class="transactions-table__description">{{ transaction.description }}</td>
+        <td>{{ transaction.date | date: 'MMM d, y' }}</td>
+        <td>{{ transaction.category }}</td>
+        <td
+          class="transactions-table__amount"
+          [class.transactions-table__amount--credit]="transaction.amount > 0"
+        >
+          {{ transaction.amount | currency: 'USD' : 'symbol' : '1.0-0' }}
+        </td>
+        <td>
+          <nz-tag [nzColor]="statusColor(transaction.status)">{{ transaction.status }}</nz-tag>
+        </td>
+      </tr>
+    }
+  </tbody>
+</nz-table>

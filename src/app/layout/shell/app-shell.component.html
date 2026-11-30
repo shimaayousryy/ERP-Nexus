@@ -1,0 +1,42 @@
+<div class="app-shell" [class.app-shell--collapsed]="sidebarCollapsed()">
+  <app-sidebar
+    class="app-shell__sidebar"
+    [collapsed]="sidebarCollapsed()"
+    navigationId="desktop-navigation"
+  />
+
+  <div class="app-shell__main">
+    <app-topbar
+      [navigationExpanded]="isMobile() ? mobileNavigationOpen() : !sidebarCollapsed()"
+      [navigationControls]="isMobile() ? 'mobile-navigation' : 'desktop-navigation'"
+      (navigationToggle)="toggleNavigation()"
+    />
+
+    <main class="app-shell__content" id="main-content">
+      <div class="nexus-page-container">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>
+
+<nz-drawer
+  [nzVisible]="mobileNavigationOpen()"
+  [nzPlacement]="'left'"
+  [nzWidth]="288"
+  [nzClosable]="false"
+  [nzMaskClosable]="true"
+  [nzKeyboard]="true"
+  [nzBodyStyle]="drawerBodyStyle"
+  nzWrapClassName="nexus-mobile-navigation"
+  (nzOnClose)="closeMobileNavigation()"
+  (nzVisibleChange)="mobileNavigationOpen.set($event)"
+>
+  <ng-template nzDrawerContent>
+    <app-sidebar
+      [collapsed]="false"
+      navigationId="mobile-navigation"
+      (navigationSelected)="closeMobileNavigation()"
+    />
+  </ng-template>
+</nz-drawer>

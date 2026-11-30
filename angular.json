@@ -28,9 +28,26 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "./node_modules/@ant-design/icons-angular/src/inline-svg/",
+                "output": "/assets/"
               }
             ],
             "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap-grid.min.css",
+              "./node_modules/ng-zorro-antd/style/index.min.css",
+              "./node_modules/ng-zorro-antd/drawer/style/index.min.css",
+              "./node_modules/ng-zorro-antd/dropdown/style/index.min.css",
+              "./node_modules/ng-zorro-antd/menu/style/index.min.css",
+              "./node_modules/ng-zorro-antd/breadcrumb/style/index.min.css",
+              "./node_modules/ng-zorro-antd/input/style/index.min.css",
+              "./node_modules/ng-zorro-antd/avatar/style/index.min.css",
+              "./node_modules/ng-zorro-antd/badge/style/index.min.css",
+              "./node_modules/ng-zorro-antd/select/style/index.min.css",
+              "./node_modules/ng-zorro-antd/table/style/index.min.css",
+              "./node_modules/ng-zorro-antd/tag/style/index.min.css",
               "src/styles.scss"
             ]
           },

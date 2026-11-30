@@ -1,0 +1,205 @@
+:host {
+  display: block;
+  inline-size: var(--sidebar-width);
+  block-size: 100dvh;
+  flex: 0 0 var(--sidebar-width);
+  background: var(--color-surface);
+  border-inline-end: 1px solid var(--color-border);
+}
+
+.sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100dvh;
+  padding: var(--space-5) var(--space-3);
+  background: var(--color-surface);
+}
+
+.sidebar__brand {
+  display: flex;
+  min-block-size: 3.25rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-2);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.sidebar__brand-mark {
+  display: grid;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.sidebar__brand-name {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+
+  span {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+}
+
+.sidebar__navigation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-block-start: var(--space-8);
+}
+
+.sidebar__section-label {
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sidebar__link {
+  position: relative;
+  display: flex;
+  min-block-size: 2.875rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 550;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+
+  nz-icon {
+    flex: 0 0 1.25rem;
+    font-size: 1.125rem;
+    text-align: center;
+  }
+
+  &:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+  }
+
+  &.sidebar__link--active {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-weight: 650;
+
+    &::before {
+      position: absolute;
+      inset-block: 0.5rem;
+      inset-inline-start: 0;
+      inline-size: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent);
+      content: "";
+    }
+  }
+}
+
+.sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3) var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.sidebar__footer-label,
+.sidebar__version {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.sidebar__version {
+  color: var(--color-text-secondary);
+}
+
+.sidebar__footer-mark {
+  display: grid;
+  inline-size: 2rem;
+  block-size: 2rem;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.sidebar--collapsed {
+  .sidebar__brand,
+  .sidebar__link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .sidebar__section-label {
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sidebar__footer {
+    align-items: center;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 991.98px) and (min-width: 768px) {
+  :host {
+    inline-size: var(--sidebar-width-collapsed);
+    flex-basis: var(--sidebar-width-collapsed);
+  }
+
+  .sidebar__brand,
+  .sidebar__link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .sidebar__brand-name,
+  .sidebar__link-label,
+  .sidebar__footer-label,
+  .sidebar__version {
+    display: none;
+  }
+
+  .sidebar__section-label {
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sidebar__footer {
+    align-items: center;
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar__link {
+    transition: none;
+  }
+}
