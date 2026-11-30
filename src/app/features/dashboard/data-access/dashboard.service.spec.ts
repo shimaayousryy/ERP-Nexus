@@ -27,9 +27,10 @@ describe('DashboardService', () => {
   });
 
   it('returns appropriately scaled values and date-series for each selected range', async () => {
-    const [today, week, year] = await Promise.all([
+    const [today, week, month, year] = await Promise.all([
       firstValueFrom(service.getDashboardData('today')),
       firstValueFrom(service.getDashboardData('week')),
+      firstValueFrom(service.getDashboardData('month')),
       firstValueFrom(service.getDashboardData('year')),
     ]);
 
@@ -37,12 +38,19 @@ describe('DashboardService', () => {
     expect(week.kpis[0]?.value).toBeLessThan(year.kpis[0]?.value ?? 0);
     expect(today.revenueExpenses.labels).toHaveLength(7);
     expect(week.revenueExpenses.labels).toHaveLength(7);
+    expect(month.revenueExpenses.labels).toEqual([
+      'Week 1',
+      'Week 2',
+      'Week 3',
+      'Week 4',
+      'Week 5',
+    ]);
     expect(year.revenueExpenses.labels).toHaveLength(12);
     expect(today.transactions[1]?.date.slice(0, 10)).not.toBe(
       week.transactions[1]?.date.slice(0, 10),
     );
 
-    for (const report of [today, week, year]) {
+    for (const report of [today, week, month, year]) {
       const expectedRevenue = report.kpis.find((kpi) => kpi.key === 'revenue')?.value ?? -1;
       const expectedExpenses = report.kpis.find((kpi) => kpi.key === 'expenses')?.value ?? -1;
 
@@ -55,6 +63,10 @@ describe('DashboardService', () => {
       expect(report.expenseCategories.reduce((total, category) => total + category.amount, 0)).toBe(
         expectedExpenses,
       );
+    }
+
+    for (const series of [month.revenueExpenses.revenue, month.revenueExpenses.expenses]) {
+      expect(Math.max(...series) / Math.min(...series)).toBeLessThan(1.3);
     }
   });
 });

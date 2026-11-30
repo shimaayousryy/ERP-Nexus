@@ -17,32 +17,39 @@ const PERIOD_FACTORS: Record<DashboardPeriod, number> = {
 
 const PERIOD_PROFILES: Record<
   DashboardPeriod,
-  { readonly labels: string[]; readonly dateOffsets: number[] }
+  {
+    readonly labels: string[];
+    readonly dateOffsets: number[];
+    readonly revenueWeights: number[];
+    readonly expenseWeights: number[];
+  }
 > = {
   today: {
     labels: ['8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM'],
     dateOffsets: [0, 0, 0, 0, 0, 0],
+    revenueWeights: [0.08, 0.12, 0.17, 0.19, 0.18, 0.15, 0.11],
+    expenseWeights: [0.11, 0.15, 0.16, 0.17, 0.16, 0.14, 0.11],
   },
   week: {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     dateOffsets: [0, 1, 2, 3, 4, 5],
+    revenueWeights: [0.12, 0.13, 0.15, 0.15, 0.16, 0.16, 0.13],
+    expenseWeights: [0.14, 0.14, 0.15, 0.15, 0.15, 0.14, 0.13],
   },
   month: {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
     dateOffsets: [1, 3, 7, 12, 18, 24],
+    revenueWeights: [0.18, 0.2, 0.2, 0.21, 0.21],
+    expenseWeights: [0.2, 0.2, 0.19, 0.2, 0.21],
   },
   year: {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     dateOffsets: [0, 1, 2, 3, 4, 5],
+    revenueWeights: [0.07, 0.07, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.09, 0.1, 0.11],
+    expenseWeights: [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.09, 0.09, 0.1],
   },
 };
 
-const MONTHLY_REVENUE = [
-  19_400, 21_800, 22_500, 23_700, 21_900, 24_300, 25_600, 23_800, 24_900, 25_300, 25_800, 25_592,
-];
-const MONTHLY_EXPENSES = [
-  8_000, 8_200, 7_800, 8_100, 8_000, 8_200, 7_900, 8_000, 8_100, 8_000, 8_100, 8_020,
-];
 const EXPENSE_BREAKDOWN = [
   { name: 'Salaries', amount: 42_100 },
   { name: 'Operations', amount: 22_120 },
@@ -112,8 +119,8 @@ export class DashboardService {
     const profile = PERIOD_PROFILES[period];
     const revenue = this.scale(284_592, factor);
     const expenses = this.scale(96_420, factor);
-    const revenueSeries = this.sampleSeries(MONTHLY_REVENUE, profile.labels.length, revenue);
-    const expenseSeries = this.sampleSeries(MONTHLY_EXPENSES, profile.labels.length, expenses);
+    const revenueSeries = this.allocateTotal(revenue, profile.revenueWeights);
+    const expenseSeries = this.allocateTotal(expenses, profile.expenseWeights);
 
     return {
       period,
@@ -170,13 +177,8 @@ export class DashboardService {
     };
   }
 
-  private sampleSeries(values: readonly number[], count: number, targetTotal: number): number[] {
-    const samples = Array.from({ length: count }, (_, index) => {
-      const sampleIndex = Math.min(Math.floor((index * values.length) / count), values.length - 1);
-      return values[sampleIndex] ?? 0;
-    });
-    const sampledTotal = this.sum(samples);
-    const series = samples.map((value) => Math.round((value / sampledTotal) * targetTotal));
+  private allocateTotal(targetTotal: number, weights: readonly number[]): number[] {
+    const series = weights.map((weight) => Math.round(targetTotal * weight));
     const finalIndex = series.length - 1;
     series[finalIndex] = (series[finalIndex] ?? 0) + targetTotal - this.sum(series);
     return series;

@@ -46,8 +46,16 @@
               "./node_modules/ng-zorro-antd/avatar/style/index.min.css",
               "./node_modules/ng-zorro-antd/badge/style/index.min.css",
               "./node_modules/ng-zorro-antd/select/style/index.min.css",
-              "./node_modules/ng-zorro-antd/table/style/index.min.css",
-              "./node_modules/ng-zorro-antd/tag/style/index.min.css",
+              {
+                "input": "./node_modules/ng-zorro-antd/table/style/index.min.css",
+                "bundleName": "dashboard-table",
+                "inject": false
+              },
+              {
+                "input": "./node_modules/ng-zorro-antd/tag/style/index.min.css",
+                "bundleName": "dashboard-tag",
+                "inject": false
+              },
               "src/styles.scss"
             ]
           },

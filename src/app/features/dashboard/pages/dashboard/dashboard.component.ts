@@ -1,9 +1,20 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, DatePipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NzSelectModule } from 'ng-zorro-antd/select';
-import { Observable, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  combineLatest,
+  defer,
+  from,
+  map,
+  of,
+  shareReplay,
+  startWith,
+  switchMap,
+} from 'rxjs';
 
 import { DashboardService } from '../../data-access/dashboard.service';
 import { DASHBOARD_PERIODS, DashboardData, DashboardPeriod } from '../../models/dashboard.models';
@@ -36,8 +47,20 @@ type DashboardState =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly dashboardService = inject(DashboardService);
   private readonly refreshRequest = signal(0);
+  private readonly dashboardStylesLoaded$ = defer(() =>
+    from(
+      Promise.all([
+        this.loadDashboardStylesheet('dashboard-table.css', 'dashboard-table-styles'),
+        this.loadDashboardStylesheet('dashboard-tag.css', 'dashboard-tag-styles'),
+      ]),
+    ),
+  ).pipe(
+    map(() => undefined),
+    shareReplay({ bufferSize: 1, refCount: false }),
+  );
 
   readonly periodOptions = DASHBOARD_PERIODS;
   readonly selectedPeriod = signal<DashboardPeriod>('month');
@@ -46,6 +69,7 @@ export class DashboardComponent {
   readonly dashboardState$: Observable<DashboardState> = combineLatest([
     toObservable(this.selectedPeriod),
     toObservable(this.refreshRequest),
+    this.dashboardStylesLoaded$,
   ]).pipe(
     switchMap(([period]) =>
       this.dashboardService.getDashboardData(period).pipe(
@@ -58,6 +82,12 @@ export class DashboardComponent {
           } as const),
         ),
       ),
+    ),
+    catchError((error: unknown) =>
+      of({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Dashboard data could not be loaded.',
+      } as const),
     ),
   );
 
@@ -72,5 +102,29 @@ export class DashboardComponent {
 
   refreshData(): void {
     this.refreshRequest.update((request) => request + 1);
+  }
+
+  private loadDashboardStylesheet(fileName: string, elementId: string): Promise<void> {
+    if (this.document.getElementById(elementId)) {
+      return Promise.resolve();
+    }
+
+    const stylesheet = this.document.createElement('link');
+    stylesheet.id = elementId;
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = new URL(fileName, this.document.baseURI).href;
+
+    return new Promise((resolve, reject) => {
+      stylesheet.addEventListener('load', () => resolve(), { once: true });
+      stylesheet.addEventListener(
+        'error',
+        () => {
+          stylesheet.remove();
+          reject(new Error(`Could not load dashboard stylesheet: ${fileName}`));
+        },
+        { once: true },
+      );
+      this.document.head.append(stylesheet);
+    });
   }
 }
