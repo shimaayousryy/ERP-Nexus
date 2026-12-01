@@ -56,6 +56,11 @@
                 "bundleName": "dashboard-tag",
                 "inject": false
               },
+              {
+                "input": "src/app/features/finance/pages/finance-overview/finance-overview.styles.scss",
+                "bundleName": "finance-overview",
+                "inject": false
+              },
               "src/styles.scss"
             ]
           },

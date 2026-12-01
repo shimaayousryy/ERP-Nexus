@@ -1,0 +1,210 @@
+<section class="finance-page" aria-labelledby="finance-overview-title">
+  <header class="finance-header">
+    <div class="finance-header__copy">
+      <h2 id="finance-overview-title">Finance Overview</h2>
+      <p>Monitor your company's financial performance.</p>
+    </div>
+    <div class="finance-header__controls">
+      <span class="finance-header__date">{{ currentDate | date: 'EEEE, MMMM d, y' }}</span>
+      <nz-select
+        class="finance-header__period"
+        aria-label="Finance reporting period"
+        [ngModel]="selectedPeriod()"
+        (ngModelChange)="setPeriod($event)"
+      >
+        @for (option of periodOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+  </header>
+
+  @if (dashboardState$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <div class="finance-loading" role="status">
+          <span class="finance-loading__indicator" aria-hidden="true"></span>
+          <span>Updating financial overview...</span>
+        </div>
+      }
+      @case ('error') {
+        <section class="finance-error" role="alert">
+          <div>
+            <h3>Finance overview is unavailable</h3>
+            <p>{{ state.message }}</p>
+          </div>
+          <button nz-button nzType="default" type="button" (click)="refreshData()">Try again</button>
+        </section>
+      }
+      @case ('ready') {
+        @let finance = state.data;
+        <div class="row g-3 g-xl-4 finance-kpis">
+          @for (kpi of finance.kpis; track kpi.key) {
+            <div class="col-12 col-sm-6 col-xl-3">
+              <app-finance-kpi-card [kpi]="kpi" />
+            </div>
+          }
+        </div>
+
+        <div class="row g-3 g-xl-4 finance-grid">
+          <div class="col-12 col-xl-7">
+            <section class="finance-panel finance-panel--chart" aria-labelledby="income-expenses-title">
+              <header class="finance-panel__header">
+                <div>
+                  <h3 id="income-expenses-title">Income vs Expenses</h3>
+                  <p>Financial performance for the selected period</p>
+                </div>
+              </header>
+              <app-income-expenses-chart [data]="finance.incomeExpenses" />
+            </section>
+          </div>
+          <div class="col-12 col-xl-5">
+            <section class="finance-panel finance-panel--chart" aria-labelledby="cash-flow-title">
+              <header class="finance-panel__header">
+                <div>
+                  <h3 id="cash-flow-title">Cash Flow</h3>
+                  <p>Cash received, paid, and net movement</p>
+                </div>
+              </header>
+              <app-cash-flow-chart [data]="finance.cashFlow" />
+            </section>
+          </div>
+        </div>
+
+        <div class="row g-3 g-xl-4 finance-grid">
+          <div class="col-12 col-xl-5">
+            <section class="finance-panel finance-panel--distribution" aria-labelledby="expense-distribution-title">
+              <header class="finance-panel__header">
+                <div>
+                  <h3 id="expense-distribution-title">Expense Distribution</h3>
+                  <p>Expense categories for the selected period</p>
+                </div>
+              </header>
+              <app-expense-distribution [categories]="finance.expenseCategories" />
+            </section>
+          </div>
+          <div class="col-12 col-xl-7">
+            <section class="finance-panel finance-panel--summary" aria-labelledby="financial-summary-title">
+              <header class="finance-panel__header">
+                <div>
+                  <h3 id="financial-summary-title">Financial Summary</h3>
+                  <p>Receivables and payment obligations</p>
+                </div>
+              </header>
+              <div class="finance-summary">
+                <article class="finance-summary__item">
+                  <span class="finance-summary__label">Accounts Receivable</span>
+                  <strong>{{ finance.summary.accountsReceivable | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+                  <span class="finance-summary__hint">Expected from customers</span>
+                </article>
+                <article class="finance-summary__item">
+                  <span class="finance-summary__label">Accounts Payable</span>
+                  <strong>{{ finance.summary.accountsPayable | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+                  <span class="finance-summary__hint">Due to vendors</span>
+                </article>
+                <article class="finance-summary__item">
+                  <span class="finance-summary__label">Outstanding Invoices</span>
+                  <strong>{{ finance.summary.outstandingInvoices | number }}</strong>
+                  <span class="finance-summary__hint">Awaiting settlement</span>
+                </article>
+                <article class="finance-summary__item finance-summary__item--overdue">
+                  <span class="finance-summary__label">Overdue Payments</span>
+                  <strong>{{ finance.summary.overduePayments | number }}</strong>
+                  <span class="finance-summary__hint">Require follow-up</span>
+                </article>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section class="finance-panel finance-panel--transactions" aria-labelledby="finance-transactions-title">
+          <header class="finance-panel__header">
+            <div>
+              <h3 id="finance-transactions-title">Recent Financial Transactions</h3>
+              <p>Income and expenses across your organization</p>
+            </div>
+          </header>
+          <nz-table
+            #transactionTable
+            class="finance-transactions"
+            [nzData]="finance.transactions"
+            [nzFrontPagination]="true"
+            [nzPageSize]="5"
+            [nzPageIndex]="pageIndex()"
+            [nzShowSizeChanger]="false"
+            [nzScroll]="{ x: '820px' }"
+            [nzNoResult]="emptyTemplate"
+            (nzPageIndexChange)="pageIndex.set($event)"
+          >
+            <thead>
+              <tr>
+                <th scope="col">Transaction ID</th>
+                <th scope="col">Description</th>
+                <th scope="col">Type</th>
+                <th scope="col">Date</th>
+                <th scope="col" class="finance-transactions__amount">Amount</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (transaction of transactionTable.data; track transaction.id) {
+                <tr>
+                  <td class="finance-transactions__id">{{ transaction.id }}</td>
+                  <td class="finance-transactions__description">{{ transaction.description }}</td>
+                  <td>
+                    <span
+                      class="finance-transactions__type"
+                      [class.finance-transactions__type--expense]="transaction.type === 'Expense'"
+                    >
+                      {{ transaction.type }}
+                    </span>
+                  </td>
+                  <td>{{ transaction.date | date: 'MMM d, y' }}</td>
+                  <td
+                    class="finance-transactions__amount"
+                    [class.finance-transactions__amount--income]="transaction.type === 'Income'"
+                    [class.finance-transactions__amount--expense]="transaction.type === 'Expense'"
+                  >
+                    {{ transaction.amount | currency: 'USD' : 'symbol' : '1.0-0' }}
+                  </td>
+                  <td>
+                    <nz-tag [nzColor]="statusColor(transaction.status)">{{ transaction.status }}</nz-tag>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <ng-template #emptyTemplate>
+              <div class="finance-empty">No financial transactions for this period.</div>
+            </ng-template>
+          </nz-table>
+        </section>
+
+        <section class="finance-panel finance-panel--actions" aria-labelledby="quick-actions-title">
+          <header class="finance-panel__header">
+            <div>
+              <h3 id="quick-actions-title">Quick Actions</h3>
+              <p>Common finance tasks</p>
+            </div>
+          </header>
+          <div class="finance-actions">
+            <button nz-button nzType="primary" type="button" (click)="showQuickAction('income')">
+              Add Income
+            </button>
+            <button nz-button nzType="default" type="button" (click)="showQuickAction('expense')">
+              Add Expense
+            </button>
+            <button nz-button nzType="default" type="button" (click)="showQuickAction('invoice')">
+              Create Invoice
+            </button>
+            <button nz-button nzType="default" type="button" (click)="showQuickAction('reports')">
+              View Reports
+            </button>
+          </div>
+          @if (quickActionMessage(); as message) {
+            <p class="finance-actions__message" role="status">{{ message }}</p>
+          }
+        </section>
+      }
+    }
+  }
+</section>
