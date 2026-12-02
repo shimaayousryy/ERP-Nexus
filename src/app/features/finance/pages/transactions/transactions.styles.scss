@@ -1,0 +1,297 @@
+app-transactions {
+  display: block;
+  min-inline-size: 0;
+}
+
+.transactions-page {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow-x: clip;
+  padding-block-end: var(--space-8);
+}
+
+.transactions-header {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.transactions-header__copy {
+  min-inline-size: 0;
+
+  h2 {
+    margin-block-start: var(--space-3);
+    font-size: var(--font-size-2xl);
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    margin-block-start: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+}
+
+.transactions-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  list-style: none;
+
+  li + li::before {
+    padding-inline-end: var(--space-2);
+    color: var(--color-border-strong);
+    content: "/";
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.transactions-toolbar {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.transactions-toolbar__search {
+  display: grid;
+  min-inline-size: min(100%, 16rem);
+  flex: 1 1 18rem;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.transactions-toolbar__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.transactions-toolbar__filter-count {
+  display: inline-grid;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-start: var(--space-1);
+  padding-inline: var(--space-1);
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.transactions-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+
+  .ant-tag {
+    margin: 0;
+  }
+}
+
+.transactions-panel {
+  min-inline-size: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.transactions-results {
+  display: flex;
+  justify-content: space-between;
+  margin-block: var(--space-5) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--color-text-primary);
+  }
+}
+
+app-transactions .transactions-table {
+  display: block;
+  min-inline-size: 0;
+}
+
+app-transactions .ant-table {
+  font-size: var(--font-size-sm);
+}
+
+app-transactions .ant-table-thead > tr > th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+app-transactions .ant-table-tbody > tr > td {
+  padding-block: 0.875rem;
+}
+
+app-transactions .ant-pagination {
+  margin-block: var(--space-4) var(--space-2);
+}
+
+.transactions-table__id {
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.transactions-table__description {
+  min-inline-size: 14rem;
+  color: var(--color-text-primary);
+  font-weight: 550;
+}
+
+.transactions-table__amount {
+  min-inline-size: 8rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.transactions-table__amount--income {
+  color: var(--color-success);
+}
+
+.transactions-table__amount--expense {
+  color: var(--color-text-secondary);
+}
+
+.transactions-table__actions {
+  min-inline-size: 13rem;
+  white-space: nowrap;
+}
+
+.transactions-table__action-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.transactions-table__delete {
+  color: var(--color-error);
+}
+
+.transactions-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+
+  strong {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+  }
+}
+
+.transactions-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+}
+
+.transactions-alert--error {
+  border-color: var(--color-error-subtle);
+  color: var(--color-error);
+}
+
+.transactions-alert--success {
+  border-color: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.transactions-loading {
+  display: flex;
+  min-block-size: 14rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.transactions-loading__indicator {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2px solid var(--color-border-strong);
+  border-block-start-color: var(--color-primary);
+  border-radius: 50%;
+  animation: transactions-spin 700ms linear infinite;
+}
+
+@keyframes transactions-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (max-width: 767.98px) {
+  .transactions-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .transactions-toolbar__search {
+    flex-basis: 100%;
+  }
+
+  .transactions-toolbar__actions {
+    inline-size: 100%;
+  }
+
+  .transactions-panel {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transactions-loading__indicator {
+    animation-duration: 2s;
+  }
+}

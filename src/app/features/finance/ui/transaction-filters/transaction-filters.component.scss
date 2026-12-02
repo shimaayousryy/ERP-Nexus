@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.transaction-filters {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.transaction-filters__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  label {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+}
+
+.transaction-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+@media (max-width: 520px) {
+  .transaction-filters__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .transaction-filters__actions {
+    justify-content: stretch;
+
+    button {
+      flex: 1 1 auto;
+    }
+  }
+}

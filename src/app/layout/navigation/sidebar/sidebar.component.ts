@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
-import { NAVIGATION_ITEMS } from '../navigation-items';
+import { NAVIGATION_ITEMS, NavigationItem } from '../navigation-items';
 
 @Component({
   selector: 'app-sidebar',
@@ -15,6 +15,7 @@ export class SidebarComponent {
   readonly collapsed = input(false);
   readonly navigationId = input.required<string>();
   readonly navigationSelected = output<void>();
-  readonly navigationItems = NAVIGATION_ITEMS;
+  readonly navigationItems: readonly NavigationItem[] = NAVIGATION_ITEMS;
   readonly routeMatch = { exact: false };
+  readonly exactRouteMatch = { exact: true };
 }

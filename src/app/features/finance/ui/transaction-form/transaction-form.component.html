@@ -1,0 +1,136 @@
+<form class="transaction-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  @if (mode() === 'view') {
+    @if (transaction(); as record) {
+      <div class="transaction-form__field">
+        <label for="transaction-id">Transaction ID</label>
+        <input id="transaction-id" nz-input [value]="record.id" disabled />
+      </div>
+    }
+  }
+
+  <div class="transaction-form__field">
+    <label for="transaction-description">Description <span aria-hidden="true">*</span></label>
+    <input
+      id="transaction-description"
+      nz-input
+      formControlName="description"
+      maxlength="120"
+      placeholder="e.g. Monthly software subscription"
+      autocomplete="off"
+    />
+    @if (form.controls.description.touched && form.controls.description.hasError('required')) {
+      <small class="transaction-form__error">Description is required.</small>
+    }
+    @if (form.controls.description.touched && form.controls.description.hasError('maxlength')) {
+      <small class="transaction-form__error">Description must be 120 characters or fewer.</small>
+    }
+  </div>
+
+  <div class="transaction-form__row">
+    <div class="transaction-form__field">
+      <label for="transaction-type">Type <span aria-hidden="true">*</span></label>
+      <nz-select id="transaction-type" formControlName="type" nzPlaceHolder="Choose type">
+        <nz-option nzValue="Income" nzLabel="Income" />
+        <nz-option nzValue="Expense" nzLabel="Expense" />
+      </nz-select>
+    </div>
+    <div class="transaction-form__field">
+      <label for="transaction-category">Category <span aria-hidden="true">*</span></label>
+      <nz-select id="transaction-category" formControlName="category" nzPlaceHolder="Choose category">
+        @for (category of categoryOptions(); track category) {
+          <nz-option [nzValue]="category" [nzLabel]="category" />
+        }
+      </nz-select>
+      @if (form.controls.category.touched && form.controls.category.hasError('required')) {
+        <small class="transaction-form__error">Choose a category.</small>
+      }
+    </div>
+  </div>
+
+  <div class="transaction-form__row">
+    <div class="transaction-form__field">
+      <label for="transaction-amount">Amount (USD) <span aria-hidden="true">*</span></label>
+      <nz-input-number
+        id="transaction-amount"
+        formControlName="amount"
+        [nzMin]="0.01"
+        [nzStep]="0.01"
+        [nzPrecision]="2"
+        class="transaction-form__amount"
+      />
+      @if (form.controls.amount.touched && form.controls.amount.hasError('required')) {
+        <small class="transaction-form__error">Amount is required.</small>
+      }
+      @if (form.controls.amount.touched && form.controls.amount.hasError('min')) {
+        <small class="transaction-form__error">Amount must be greater than zero.</small>
+      }
+    </div>
+    <div class="transaction-form__field">
+      <label for="transaction-date">Transaction Date <span aria-hidden="true">*</span></label>
+      <input id="transaction-date" nz-input formControlName="date" type="date" />
+      @if (form.controls.date.touched && form.controls.date.hasError('required')) {
+        <small class="transaction-form__error">Transaction date is required.</small>
+      }
+      @if (form.controls.date.touched && form.controls.date.hasError('invalidDate')) {
+        <small class="transaction-form__error">Enter a valid date.</small>
+      }
+    </div>
+  </div>
+
+  <div class="transaction-form__row">
+    <div class="transaction-form__field">
+      <label for="transaction-payment-method">Payment Method <span aria-hidden="true">*</span></label>
+      <nz-select
+        id="transaction-payment-method"
+        formControlName="paymentMethod"
+        nzPlaceHolder="Choose payment method"
+      >
+        @for (method of paymentMethods; track method) {
+          <nz-option [nzValue]="method" [nzLabel]="method" />
+        }
+      </nz-select>
+    </div>
+    <div class="transaction-form__field">
+      <label for="transaction-status">Status <span aria-hidden="true">*</span></label>
+      <nz-select id="transaction-status" formControlName="status" nzPlaceHolder="Choose status">
+        @for (status of statuses; track status) {
+          <nz-option [nzValue]="status" [nzLabel]="status" />
+        }
+      </nz-select>
+    </div>
+  </div>
+
+  <div class="transaction-form__field">
+    <label for="transaction-reference">Reference Number <span class="transaction-form__optional">(Optional)</span></label>
+    <input
+      id="transaction-reference"
+      nz-input
+      formControlName="referenceNumber"
+      maxlength="80"
+      placeholder="Invoice, order, or external reference"
+    />
+  </div>
+
+  <div class="transaction-form__field">
+    <label for="transaction-notes">Notes <span class="transaction-form__optional">(Optional)</span></label>
+    <textarea
+      id="transaction-notes"
+      nz-input
+      formControlName="notes"
+      rows="3"
+      maxlength="500"
+      placeholder="Add internal notes"
+    ></textarea>
+  </div>
+
+  <footer class="transaction-form__actions">
+    @if (mode() === 'view') {
+      <button nz-button type="button" (click)="cancelled.emit()">Back to Transactions</button>
+    } @else {
+      <button nz-button type="button" (click)="cancelled.emit()">Cancel</button>
+      <button nz-button nzType="primary" type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Saving...' : mode() === 'edit' ? 'Save Changes' : 'Add Transaction' }}
+      </button>
+    }
+  </footer>
+</form>

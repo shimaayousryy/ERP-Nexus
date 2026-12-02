@@ -1,0 +1,254 @@
+<section class="transactions-page" aria-labelledby="transactions-title">
+  <header class="transactions-header">
+    <div class="transactions-header__copy">
+      <nav aria-label="Breadcrumb">
+        <ol class="transactions-breadcrumb">
+          <li><a routerLink="/finance">Finance</a></li>
+          <li aria-current="page">Transactions</li>
+        </ol>
+      </nav>
+      <h2 id="transactions-title">Transactions</h2>
+      <p>Manage and track all your financial transactions.</p>
+    </div>
+  </header>
+
+  <div class="transactions-toolbar" role="group" aria-label="Transaction actions and search">
+    <label class="transactions-toolbar__search">
+      <span>Search transactions</span>
+      <input
+        nz-input
+        type="search"
+        aria-label="Search by transaction ID or description"
+        placeholder="Search ID or description"
+        autocomplete="off"
+        [ngModel]="filters().search"
+        (ngModelChange)="setSearch($event)"
+      />
+    </label>
+    <div class="transactions-toolbar__actions">
+      <button
+        nz-button
+        type="button"
+        [attr.aria-expanded]="filtersVisible()"
+        [attr.aria-label]="activeFilterCount() > 0 ? 'Filters, ' + activeFilterCount() + ' active' : 'Filters'"
+        aria-haspopup="dialog"
+        (click)="openFilters()"
+      >
+        Filters
+        @if (activeFilterCount() > 0) {
+          <span class="transactions-toolbar__filter-count">{{ activeFilterCount() }}</span>
+        }
+      </button>
+      <a nz-button nzType="primary" routerLink="/finance/transactions/add">Add Transaction</a>
+      <button
+        nz-button
+        type="button"
+        [disabled]="filteredTransactions().length === 0"
+        (click)="exportCsv()"
+      >
+        Export CSV
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage(); as error) {
+    <div class="transactions-alert transactions-alert--error" role="alert">
+      <span>{{ error }}</span>
+      <button nz-button nzType="link" type="button" (click)="retryLoading()">Retry</button>
+    </div>
+  }
+  @if (successMessage(); as success) {
+    <div class="transactions-alert transactions-alert--success" role="status">
+      <span>{{ success }}</span>
+      <button
+        nz-button
+        nzType="link"
+        type="button"
+        aria-label="Dismiss notification"
+        (click)="successMessage.set(null)"
+      >
+        Dismiss
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="transactions-loading" role="status">
+      <span class="transactions-loading__indicator" aria-hidden="true"></span>
+      <span>Loading transactions...</span>
+    </div>
+  } @else {
+    <app-transaction-stats [stats]="stats()" />
+
+    <section class="transactions-panel" aria-label="Transaction search and results">
+      <div class="transactions-results">
+        <p aria-live="polite">
+          <strong>{{ filteredTransactions().length | number }}</strong>
+          {{ filteredTransactions().length === 1 ? 'transaction' : 'transactions' }} found
+        </p>
+      </div>
+      @if (hasAppliedFilters()) {
+        <div class="transactions-filter-tags" role="group" aria-label="Applied filters">
+          @if (filters().search) {
+            <nz-tag nzMode="closeable" (nzOnClose)="removeAppliedFilter('search')">
+              Search: {{ filters().search }}
+            </nz-tag>
+          }
+          @if (filters().type !== 'all') {
+            <nz-tag nzMode="closeable" (nzOnClose)="removeAppliedFilter('type')">
+              Type: {{ filters().type }}
+            </nz-tag>
+          }
+          @if (filters().status !== 'all') {
+            <nz-tag nzMode="closeable" (nzOnClose)="removeAppliedFilter('status')">
+              Status: {{ filters().status }}
+            </nz-tag>
+          }
+          @if (filters().category !== 'all') {
+            <nz-tag nzMode="closeable" (nzOnClose)="removeAppliedFilter('category')">
+              Category: {{ filters().category }}
+            </nz-tag>
+          }
+          @if (filters().dateFrom) {
+            <nz-tag nzMode="closeable" (nzOnClose)="removeAppliedFilter('dateFrom')">
+              From: {{ filters().dateFrom }}
+            </nz-tag>
+          }
+          @if (filters().dateTo) {
+            <nz-tag nzMode="closeable" (nzOnClose)="removeAppliedFilter('dateTo')">
+              To: {{ filters().dateTo }}
+            </nz-tag>
+          }
+          <button nz-button nzType="link" type="button" (click)="clearAllFilters()">Clear All</button>
+        </div>
+      }
+
+      <nz-table
+        #transactionTable
+        class="transactions-table"
+        [nzData]="filteredTransactions()"
+        [nzFrontPagination]="true"
+        [nzPageIndex]="pageIndex()"
+        [nzPageSize]="10"
+        [nzPageSizeOptions]="[10, 20, 50]"
+        [nzShowSizeChanger]="true"
+        [nzScroll]="{ x: '1180px' }"
+        [nzNoResult]="emptyTemplate"
+        (nzPageIndexChange)="pageIndex.set($event)"
+      >
+        <thead>
+          <tr>
+            <th scope="col" nzShowSort [nzSortFn]="idSort">Transaction ID</th>
+            <th scope="col" nzShowSort [nzSortFn]="descriptionSort">Description</th>
+            <th scope="col" nzShowSort [nzSortFn]="categorySort">Category</th>
+            <th scope="col" nzShowSort [nzSortFn]="typeSort">Type</th>
+            <th scope="col" nzShowSort [nzSortFn]="dateSort">Date</th>
+            <th scope="col" nzShowSort [nzSortFn]="paymentMethodSort">Payment Method</th>
+            <th scope="col" class="transactions-table__amount" nzShowSort [nzSortFn]="amountSort">
+              Amount
+            </th>
+            <th scope="col" nzShowSort [nzSortFn]="statusSort">Status</th>
+            <th scope="col" class="transactions-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (transaction of transactionTable.data; track transaction.id) {
+            <tr>
+              <td class="transactions-table__id">{{ transaction.id }}</td>
+              <td class="transactions-table__description">{{ transaction.description }}</td>
+              <td>{{ transaction.category }}</td>
+              <td>
+                <nz-tag [nzColor]="transactionTypeColor(transaction)">{{ transaction.type }}</nz-tag>
+              </td>
+              <td>{{ transaction.date | date: 'MMM d, y' }}</td>
+              <td>{{ transaction.paymentMethod }}</td>
+              <td
+                class="transactions-table__amount"
+                [class.transactions-table__amount--expense]="transaction.type === 'Expense'"
+                [class.transactions-table__amount--income]="transaction.type === 'Income'"
+              >
+                {{ transaction.type === 'Expense' ? '-' : '' }}{{ transaction.amount | currency: 'USD' : 'symbol' : '1.0-2' }}
+              </td>
+              <td>
+                <nz-tag [nzColor]="statusColor(transaction)">{{ transaction.status }}</nz-tag>
+              </td>
+              <td class="transactions-table__actions">
+                <div class="transactions-table__action-group">
+                  <a
+                    nz-button
+                    nzType="link"
+                    [attr.aria-label]="'View transaction ' + transaction.id"
+                    [routerLink]="['/finance/transactions/view', transaction.id]"
+                  >
+                    View
+                  </a>
+                  <a
+                    nz-button
+                    nzType="link"
+                    [attr.aria-label]="'Edit transaction ' + transaction.id"
+                    [routerLink]="['/finance/transactions/edit', transaction.id]"
+                  >
+                    Edit
+                  </a>
+                  <button
+                    nz-button
+                    nzType="link"
+                    type="button"
+                    class="transactions-table__delete"
+                    [attr.aria-label]="'Delete transaction ' + transaction.id"
+                    (click)="requestDelete(transaction)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <ng-template #emptyTemplate>
+          <div class="transactions-empty">
+            <strong>No transactions found</strong>
+            <span>Try adjusting your search or filters.</span>
+          </div>
+        </ng-template>
+      </nz-table>
+    </section>
+  }
+
+  <nz-drawer
+    [nzVisible]="filtersVisible()"
+    nzTitle="Filter Transactions"
+    [nzWidth]="'min(440px, 100vw)'"
+    (nzOnClose)="cancelFilters()"
+  >
+    <ng-template nzDrawerContent>
+      @if (filtersVisible()) {
+        <app-transaction-filters
+          [filters]="filters()"
+          (filtersApplied)="applyFilters($event)"
+          (cancelled)="cancelFilters()"
+        />
+      }
+    </ng-template>
+  </nz-drawer>
+
+  <nz-modal
+    [nzVisible]="deleteTarget() !== null"
+    nzTitle="Delete transaction?"
+    nzOkText="Delete"
+    nzCancelText="Cancel"
+    nzOkDanger
+    [nzOkLoading]="deleting()"
+    (nzOnOk)="confirmDelete()"
+    (nzOnCancel)="cancelDelete()"
+  >
+    <ng-template nzModalContent>
+      @if (deleteTarget(); as transaction) {
+        <p>
+          Delete <strong>{{ transaction.description }}</strong> ({{ transaction.id }})?
+          This action cannot be undone.
+        </p>
+      }
+    </ng-template>
+  </nz-modal>
+</section>

@@ -1,0 +1,42 @@
+<section class="transaction-editor-page" aria-labelledby="transaction-editor-title">
+  <header class="transaction-editor-header">
+    <nav aria-label="Breadcrumb">
+      <ol class="transaction-editor-breadcrumb">
+        <li><a routerLink="/finance">Finance</a></li>
+        <li><a routerLink="/finance/transactions">Transactions</a></li>
+        <li aria-current="page">{{ title() }}</li>
+      </ol>
+    </nav>
+    <h2 id="transaction-editor-title">{{ title() }}</h2>
+    <p>
+      @switch (mode()) {
+        @case ('add') { Record a new financial transaction. }
+        @case ('edit') { Update the selected financial transaction. }
+        @case ('view') { Review the transaction details. }
+      }
+    </p>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <div class="transaction-editor-alert" role="alert">
+      <span>{{ error }}</span>
+      <button nz-button nzType="link" type="button" (click)="returnToList()">
+        Back to Transactions
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="transaction-editor-loading" role="status">Loading transaction...</div>
+  } @else if (mode() === 'add' || transaction()) {
+    <section class="transaction-editor-panel" [attr.aria-label]="title()">
+      <app-transaction-form
+        [mode]="mode()"
+        [transaction]="transaction()"
+        [saving]="saving()"
+        (submitted)="saveTransaction($event)"
+        (cancelled)="returnToList()"
+      />
+    </section>
+  }
+</section>

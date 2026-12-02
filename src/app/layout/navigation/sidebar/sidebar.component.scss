@@ -68,6 +68,12 @@
   letter-spacing: 0.08em;
 }
 
+.sidebar__subnavigation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .sidebar__link {
   position: relative;
   display: flex;
@@ -112,6 +118,12 @@
   }
 }
 
+.sidebar__link--child {
+  min-block-size: 2.5rem;
+  margin-inline-start: var(--space-4);
+  font-size: var(--font-size-xs);
+}
+
 .sidebar__footer {
   display: flex;
   flex-direction: column;
@@ -149,6 +161,10 @@
     padding-inline: 0;
   }
 
+  .sidebar__link--child {
+    margin-inline-start: 0;
+  }
+
   .sidebar__section-label {
     overflow: hidden;
     inline-size: 1px;
@@ -174,6 +190,10 @@
   .sidebar__link {
     justify-content: center;
     padding-inline: 0;
+  }
+
+  .sidebar__link--child {
+    margin-inline-start: 0;
   }
 
   .sidebar__brand-name,

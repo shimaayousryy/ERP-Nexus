@@ -61,6 +61,26 @@
                 "bundleName": "finance-overview",
                 "inject": false
               },
+              {
+                "input": "src/app/features/finance/pages/transactions/transactions.styles.scss",
+                "bundleName": "finance-transactions",
+                "inject": false
+              },
+              {
+                "input": "./node_modules/ng-zorro-antd/button/style/index.min.css",
+                "bundleName": "finance-transaction-button",
+                "inject": false
+              },
+              {
+                "input": "./node_modules/ng-zorro-antd/modal/style/index.min.css",
+                "bundleName": "finance-transaction-modal",
+                "inject": false
+              },
+              {
+                "input": "./node_modules/ng-zorro-antd/input-number/style/index.min.css",
+                "bundleName": "finance-transaction-input-number",
+                "inject": false
+              },
               "src/styles.scss"
             ]
           },

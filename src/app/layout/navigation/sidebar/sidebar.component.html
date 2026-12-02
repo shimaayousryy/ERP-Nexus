@@ -19,7 +19,7 @@
         class="sidebar__link"
         [routerLink]="['/', item.path]"
         routerLinkActive="sidebar__link--active"
-        [routerLinkActiveOptions]="routeMatch"
+        [routerLinkActiveOptions]="item.children ? exactRouteMatch : routeMatch"
         ariaCurrentWhenActive="page"
         [attr.aria-label]="item.label"
         [attr.title]="item.label"
@@ -30,6 +30,27 @@
           <span class="sidebar__link-label">{{ item.label }}</span>
         }
       </a>
+      @if (item.children?.length) {
+        <div class="sidebar__subnavigation">
+          @for (child of item.children; track child.path) {
+            <a
+              class="sidebar__link sidebar__link--child"
+              [routerLink]="'/' + child.path"
+              routerLinkActive="sidebar__link--active"
+              [routerLinkActiveOptions]="exactRouteMatch"
+              ariaCurrentWhenActive="page"
+              [attr.aria-label]="child.label"
+              [attr.title]="child.label"
+              (click)="navigationSelected.emit()"
+            >
+              <nz-icon [nzType]="child.icon" aria-hidden="true" />
+              @if (!collapsed()) {
+                <span class="sidebar__link-label">{{ child.label }}</span>
+              }
+            </a>
+          }
+        </div>
+      }
     }
   </nav>
 

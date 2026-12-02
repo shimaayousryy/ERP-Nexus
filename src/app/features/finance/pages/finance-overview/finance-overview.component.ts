@@ -2,6 +2,7 @@ import { AsyncPipe, CurrencyPipe, DatePipe, DOCUMENT, DecimalPipe } from '@angul
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzSelectModule } from 'ng-zorro-antd/select';
@@ -54,6 +55,7 @@ const QUICK_ACTION_MESSAGES: Record<FinanceQuickAction, string> = {
     DatePipe,
     DecimalPipe,
     FormsModule,
+    RouterLink,
     NzButtonModule,
     NzIconModule,
     NzSelectModule,

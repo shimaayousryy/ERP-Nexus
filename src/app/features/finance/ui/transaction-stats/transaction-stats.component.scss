@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.transaction-stat {
+  display: flex;
+  min-block-size: 8.25rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+
+  span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 550;
+  }
+
+  strong {
+    color: var(--color-text-primary);
+    font-size: clamp(1.35rem, 2vw, var(--font-size-2xl));
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+}
+
+.transaction-stat--income strong {
+  color: var(--color-success);
+}
+
+.transaction-stat--expenses strong {
+  color: var(--color-warning);
+}
+
+.transaction-stat--pending strong {
+  color: var(--color-information);
+}
