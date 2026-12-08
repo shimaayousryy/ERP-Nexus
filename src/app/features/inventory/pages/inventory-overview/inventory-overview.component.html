@@ -1,0 +1,205 @@
+<section class="inventory-page" aria-labelledby="inventory-overview-title">
+  <header class="inventory-header">
+    <div class="inventory-header__copy">
+      <h2 id="inventory-overview-title">Inventory Overview</h2>
+      <p>Monitor stock levels, valuation, and movement across your organization.</p>
+    </div>
+    <div class="inventory-header__controls">
+      <span class="inventory-header__date">{{ currentDate | date: 'EEEE, MMMM d, y' }}</span>
+      <nz-select
+        class="inventory-header__period"
+        aria-label="Inventory movement period"
+        [ngModel]="selectedPeriod()"
+        (ngModelChange)="setPeriod($event)"
+      >
+        @for (option of periodOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+  </header>
+
+  @if (overviewState$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <div class="inventory-loading" role="status">
+          <span class="inventory-loading__indicator" aria-hidden="true"></span>
+          <span>Loading inventory overview...</span>
+        </div>
+      }
+      @case ('error') {
+        <section class="inventory-error" role="alert">
+          <div>
+            <h3>Inventory overview is unavailable</h3>
+            <p>{{ state.message }}</p>
+          </div>
+          <button class="inventory-error__retry" type="button" (click)="refreshData()">
+            Try again
+          </button>
+        </section>
+      }
+      @case ('ready') {
+        @let inventory = state.data;
+        <div class="row g-3 g-xl-4 inventory-kpis">
+          @for (kpi of inventory.kpis; track kpi.key) {
+            <div class="col-12 col-sm-6 col-xl-3">
+              <app-inventory-kpi-card [kpi]="kpi" />
+            </div>
+          }
+        </div>
+
+        <div class="row g-3 g-xl-4 inventory-grid">
+          <div class="col-12 col-xl-8">
+            <section
+              class="inventory-panel inventory-panel--chart"
+              aria-labelledby="stock-movement-title"
+            >
+              <header class="inventory-panel__header">
+                <div>
+                  <h3 id="stock-movement-title">Stock Movement</h3>
+                  <p>Received, issued, and transferred units for the selected period</p>
+                </div>
+              </header>
+              <app-stock-movement-chart [data]="inventory.stockMovement" />
+            </section>
+          </div>
+          <div class="col-12 col-xl-4">
+            <section
+              class="inventory-panel inventory-panel--chart"
+              aria-labelledby="stock-distribution-title"
+            >
+              <header class="inventory-panel__header">
+                <div>
+                  <h3 id="stock-distribution-title">Stock Distribution</h3>
+                  <p>Inventory value by category</p>
+                </div>
+              </header>
+              <app-stock-distribution-chart [categories]="inventory.categoryDistribution" />
+            </section>
+          </div>
+        </div>
+
+        <div class="row g-3 g-xl-4 inventory-grid">
+          <div class="col-12 col-xl-5">
+            <section
+              class="inventory-panel inventory-panel--table"
+              aria-labelledby="low-stock-title"
+            >
+              <header class="inventory-panel__header">
+                <div>
+                  <h3 id="low-stock-title">Low Stock Items</h3>
+                  <p>Items at or below their reorder level</p>
+                </div>
+              </header>
+              <nz-table
+                #lowStockTable
+                class="inventory-table"
+                [nzData]="inventory.lowStockItems"
+                [nzPageIndex]="lowStockPageIndex()"
+                [nzPageSize]="5"
+                [nzShowSizeChanger]="false"
+                [nzScroll]="{ x: '620px' }"
+                [nzNoResult]="noLowStockTemplate"
+                (nzPageIndexChange)="lowStockPageIndex.set($event)"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">SKU</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Current Qty.</th>
+                    <th scope="col">Reorder Level</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of lowStockTable.data; track item.id) {
+                    <tr>
+                      <td class="inventory-table__name">{{ item.name }}</td>
+                      <td class="inventory-table__sku">{{ item.sku }}</td>
+                      <td>{{ item.category }}</td>
+                      <td
+                        class="inventory-table__quantity"
+                        [class.inventory-table__quantity--critical]="item.quantity === 0"
+                      >
+                        {{ item.quantity | number }}
+                      </td>
+                      <td>{{ item.reorderLevel | number }}</td>
+                      <td>
+                        <nz-tag [nzColor]="stockStatusColor(item.status)">{{ item.status }}</nz-tag>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <ng-template #noLowStockTemplate>
+                  <div class="inventory-empty">All items are above their reorder levels.</div>
+                </ng-template>
+              </nz-table>
+            </section>
+          </div>
+
+          <div class="col-12 col-xl-7">
+            <section
+              class="inventory-panel inventory-panel--table"
+              aria-labelledby="recent-movements-title"
+            >
+              <header class="inventory-panel__header">
+                <div>
+                  <h3 id="recent-movements-title">Recent Stock Movements</h3>
+                  <p>Latest stock activity for the selected period</p>
+                </div>
+              </header>
+              <nz-table
+                #movementTable
+                class="inventory-table"
+                [nzData]="inventory.recentMovements"
+                [nzPageIndex]="movementPageIndex()"
+                [nzPageSize]="5"
+                [nzShowSizeChanger]="false"
+                [nzScroll]="{ x: '790px' }"
+                [nzNoResult]="noMovementsTemplate"
+                (nzPageIndexChange)="movementPageIndex.set($event)"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Movement</th>
+                    <th scope="col">Warehouse</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (movement of movementTable.data; track movement.referenceNumber) {
+                    <tr>
+                      <td class="inventory-table__reference">{{ movement.referenceNumber }}</td>
+                      <td class="inventory-table__name">{{ movement.itemName }}</td>
+                      <td>
+                        <nz-tag [nzColor]="movementTypeColor(movement.movementType)">
+                          {{ movement.movementType }}
+                        </nz-tag>
+                      </td>
+                      <td>{{ movement.warehouse }}</td>
+                      <td class="inventory-table__quantity">{{ movement.quantity | number }}</td>
+                      <td>{{ movement.date | date: 'MMM d, y' }}</td>
+                      <td>
+                        <nz-tag [nzColor]="movementStatusColor(movement.status)">
+                          {{ movement.status }}
+                        </nz-tag>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <ng-template #noMovementsTemplate>
+                  <div class="inventory-empty">No stock movements in this period.</div>
+                </ng-template>
+              </nz-table>
+            </section>
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

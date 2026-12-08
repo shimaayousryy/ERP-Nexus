@@ -1,4 +1,5 @@
 import { firstValueFrom } from 'rxjs';
+import { vi } from 'vitest';
 
 import { DashboardService } from './dashboard.service';
 
@@ -67,6 +68,28 @@ describe('DashboardService', () => {
 
     for (const series of [month.revenueExpenses.revenue, month.revenueExpenses.expenses]) {
       expect(Math.max(...series) / Math.min(...series)).toBeLessThan(1.3);
+    }
+  });
+
+  it('keeps today transactions on the current date around midnight', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 7, 0, 30));
+
+    try {
+      const todayRequest = firstValueFrom(service.getDashboardData('today'));
+      const weekRequest = firstValueFrom(service.getDashboardData('week'));
+      await vi.runAllTimersAsync();
+      const [today, week] = await Promise.all([todayRequest, weekRequest]);
+      const currentDate = new Date().toDateString();
+
+      expect(
+        today.transactions.every(({ date }) => new Date(date).toDateString() === currentDate),
+      ).toBe(true);
+      expect(new Date(today.transactions[1]!.date).toDateString()).not.toBe(
+        new Date(week.transactions[1]!.date).toDateString(),
+      );
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

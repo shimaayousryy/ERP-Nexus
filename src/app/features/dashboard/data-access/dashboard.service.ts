@@ -213,7 +213,7 @@ export class DashboardService {
       const offset = dateOffsets[index] ?? 0;
       const date = new Date();
       if (period === 'today') {
-        date.setHours(date.getHours() - index * 2);
+        date.setHours(Math.max(0, date.getHours() - index * 2));
       } else if (period === 'year') {
         date.setMonth(date.getMonth() - offset);
       } else {
